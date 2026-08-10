@@ -1855,6 +1855,31 @@ const char* MONERO_Wallet_getTxKey(void* wallet_ptr, const char* txid) {
     DEBUG_END()
 }
 
+//     virtual std::string getTxProof(const std::string &txid, const std::string &address, const std::string &message) const = 0;
+const char* MONERO_Wallet_getTxProof(void* wallet_ptr, const char* txid, const char* address, const char* message) {
+    DEBUG_START()
+    Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
+    std::string str = wallet->getTxProof(std::string(txid), std::string(address), std::string(message));
+    return strdup(str.c_str());
+    DEBUG_END()
+}
+//     virtual bool checkTxProof(const std::string &txid, const std::string &address, const std::string &message, const std::string &signature, bool &good, uint64_t &received, bool &in_pool, uint64_t &confirmations) = 0;
+bool MONERO_Wallet_checkTxProof(void* wallet_ptr, const char* txid, const char* address, const char* message, const char* signature, bool* good, uint64_t* received, bool* in_pool, uint64_t* confirmations) {
+    DEBUG_START()
+    Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
+    bool good_ = false;
+    uint64_t received_ = 0;
+    bool in_pool_ = false;
+    uint64_t confirmations_ = 0;
+    bool ok = wallet->checkTxProof(std::string(txid), std::string(address), std::string(message), std::string(signature), good_, received_, in_pool_, confirmations_);
+    if (good != nullptr) *good = good_;
+    if (received != nullptr) *received = received_;
+    if (in_pool != nullptr) *in_pool = in_pool_;
+    if (confirmations != nullptr) *confirmations = confirmations_;
+    return ok;
+    DEBUG_END()
+}
+
 const char* MONERO_Wallet_signMessage(void* wallet_ptr, const char* message, const char* address) {
     DEBUG_START()
     Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);

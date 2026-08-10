@@ -241,6 +241,8 @@ _MONERO_Wallet_getCacheAttribute
 _MONERO_Wallet_setUserNote
 _MONERO_Wallet_getUserNote
 _MONERO_Wallet_getTxKey
+_MONERO_Wallet_getTxProof
+_MONERO_Wallet_checkTxProof
 _MONERO_Wallet_signMessage
 _MONERO_Wallet_verifySignedMessage
 _MONERO_Wallet_rescanSpent

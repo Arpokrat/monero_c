@@ -1,0 +1,44 @@
+diff --git a/monero_libwallet2_api_c/monero_libwallet2_api_c.exp b/monero_libwallet2_api_c/monero_libwallet2_api_c.exp
+index a7e1b79..4494ecf 100644
+--- a/monero_libwallet2_api_c/monero_libwallet2_api_c.exp
++++ b/monero_libwallet2_api_c/monero_libwallet2_api_c.exp
+@@ -159,6 +159,7 @@ _MONERO_Wallet_setSubaddressLookahead
+ _MONERO_Wallet_connectToDaemon
+ _MONERO_Wallet_connected
+ _MONERO_Wallet_setTrustedDaemon
++_MONERO_Wallet_setAllowMismatchedDaemonVersion
+ _MONERO_Wallet_trustedDaemon
+ _MONERO_Wallet_setProxy
+ _MONERO_Wallet_balance
+diff --git a/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.cpp b/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.cpp
+index bce37b4..8794157 100644
+--- a/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.cpp
++++ b/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.cpp
+@@ -1246,6 +1246,14 @@ void MONERO_Wallet_setTrustedDaemon(void* wallet_ptr, bool arg) {
+     return wallet->setTrustedDaemon(arg);
+     DEBUG_END()
+ }
++
++//     virtual void setAllowMismatchedDaemonVersion(bool allow_mismatch) = 0;
++void MONERO_Wallet_setAllowMismatchedDaemonVersion(void* wallet_ptr, bool allow_mismatch) {
++    DEBUG_START()
++    Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
++    wallet->setAllowMismatchedDaemonVersion(allow_mismatch);
++    DEBUG_END()
++}
+ bool MONERO_Wallet_trustedDaemon(void* wallet_ptr) {
+     DEBUG_START()
+     Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
+diff --git a/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.h b/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.h
+index c6ebe3b..4e5be87 100644
+--- a/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.h
++++ b/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.h
+@@ -576,6 +576,8 @@ extern ADDAPI bool MONERO_Wallet_connectToDaemon(void* wallet_ptr);
+ extern ADDAPI int MONERO_Wallet_connected(void* wallet_ptr);
+ //     virtual void setTrustedDaemon(bool arg) = 0;
+ extern ADDAPI void MONERO_Wallet_setTrustedDaemon(void* wallet_ptr, bool arg);
++//     virtual void setAllowMismatchedDaemonVersion(bool allow_mismatch) = 0;
++extern ADDAPI void MONERO_Wallet_setAllowMismatchedDaemonVersion(void* wallet_ptr, bool allow_mismatch);
+ //     virtual bool trustedDaemon() const = 0;
+ extern ADDAPI bool MONERO_Wallet_trustedDaemon(void* wallet_ptr);
+ //     virtual bool setProxy(const std::string &address) = 0;

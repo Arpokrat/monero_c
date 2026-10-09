@@ -1246,6 +1246,14 @@ void MONERO_Wallet_setTrustedDaemon(void* wallet_ptr, bool arg) {
     return wallet->setTrustedDaemon(arg);
     DEBUG_END()
 }
+
+//     virtual void setAllowMismatchedDaemonVersion(bool allow_mismatch) = 0;
+void MONERO_Wallet_setAllowMismatchedDaemonVersion(void* wallet_ptr, bool allow_mismatch) {
+    DEBUG_START()
+    Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
+    wallet->setAllowMismatchedDaemonVersion(allow_mismatch);
+    DEBUG_END()
+}
 bool MONERO_Wallet_trustedDaemon(void* wallet_ptr) {
     DEBUG_START()
     Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);

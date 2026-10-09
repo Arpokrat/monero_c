@@ -576,6 +576,8 @@ extern ADDAPI bool MONERO_Wallet_connectToDaemon(void* wallet_ptr);
 extern ADDAPI int MONERO_Wallet_connected(void* wallet_ptr);
 //     virtual void setTrustedDaemon(bool arg) = 0;
 extern ADDAPI void MONERO_Wallet_setTrustedDaemon(void* wallet_ptr, bool arg);
+//     virtual void setAllowMismatchedDaemonVersion(bool allow_mismatch) = 0;
+extern ADDAPI void MONERO_Wallet_setAllowMismatchedDaemonVersion(void* wallet_ptr, bool allow_mismatch);
 //     virtual bool trustedDaemon() const = 0;
 extern ADDAPI bool MONERO_Wallet_trustedDaemon(void* wallet_ptr);
 //     virtual bool setProxy(const std::string &address) = 0;

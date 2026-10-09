@@ -1670,6 +1670,15 @@ bool MONERO_Wallet_submitTransactionHex(void* wallet_ptr, const char* hex) {
     return wallet->submitTransactionHex(std::string(hex));
     DEBUG_END()
 }
+
+//     virtual void disposeTransaction(PendingTransaction * t) = 0;
+void MONERO_Wallet_disposeTransaction(void* wallet_ptr, void* pendingTx_ptr) {
+    DEBUG_START()
+    Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
+    Monero::PendingTransaction *pendingTx = reinterpret_cast<Monero::PendingTransaction*>(pendingTx_ptr);
+    wallet->disposeTransaction(pendingTx);
+    DEBUG_END()
+}
 bool MONERO_Wallet_hasUnknownKeyImages(void* wallet_ptr) {
     DEBUG_START()
     Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);

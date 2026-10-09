@@ -1,7 +1,7 @@
 // ignore_for_file: constant_identifier_names
 const String wallet2_api_c_h_sha256 =
-    "d21f01303ddfb0e3db550d50a91a965765b1b400fdcac697f0593869bab2e6a4";
+    "b203ae9936c5ea7f2041a7edcbf499cc2a97e7ff1d56f73e623f3a3f2f4a4a44";
 const String wallet2_api_c_cpp_sha256 =
-    "feebca8f7e411327d5df6374871a1f26aa304ac548f890a073c813bdcc907f29-22578c3f7d7b4b6dd85ff7daa42a827d97cc53d0";
+    "efbf356298f9624c9c8ea076b4f4e947abbf561c57f4a798d191dd1ea859e38a-22578c3f7d7b4b6dd85ff7daa42a827d97cc53d0";
 const String wallet2_api_c_exp_sha256 =
-    "6dd2a2ba198a9d2128e37e6b4d18af03ece8402159c3000051d9c8fc0983d1d6";
+    "20ca42ca1b782f8b72cba8693b534318bd38532875b2c2f18d48f30fe782216e";

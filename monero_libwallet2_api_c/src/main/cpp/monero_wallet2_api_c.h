@@ -730,6 +730,7 @@ extern ADDAPI bool MONERO_Wallet_submitTransaction(void* wallet_ptr, const char*
 extern ADDAPI bool MONERO_Wallet_submitTransactionUR(void* wallet_ptr, const char* input);
 extern ADDAPI bool MONERO_Wallet_submitTransactionHex(void* wallet_ptr, const char* hex);
 //     virtual void disposeTransaction(PendingTransaction * t) = 0;
+extern ADDAPI void MONERO_Wallet_disposeTransaction(void* wallet_ptr, void* pendingTx_ptr);
 //     virtual uint64_t estimateTransactionFee(const std::vector<std::pair<std::string, uint64_t>> &destinations,
 //                                             PendingTransaction::Priority priority) const = 0;
 //     virtual bool hasUnknownKeyImages() const = 0;

@@ -1,0 +1,99 @@
+diff --git a/contrib/epee/src/net_ssl.cpp b/contrib/epee/src/net_ssl.cpp
+index ed06dcfe9..22a58968e 100644
+--- a/contrib/epee/src/net_ssl.cpp
++++ b/contrib/epee/src/net_ssl.cpp
+@@ -343,6 +343,14 @@ boost::asio::ssl::context ssl_options_t::create_context() const
+   switch (verification)
+   {
+     case ssl_verification_t::system_ca:
++      // a CA file given with system_ca replaces the system's store; the host name is still verified
++      if (!ca_path.empty())
++      {
++        const boost::system::error_code err = load_ca_file(ssl_context, ca_path);
++        if (err)
++          throw boost::system::system_error{err, "Failed to load CA file at " + ca_path};
++        break;
++      }
+ #ifdef _WIN32
+       try { add_windows_root_certs(ssl_context.native_handle()); }
+       catch (const std::exception &e) { ssl_context.set_default_verify_paths(); }
+diff --git a/src/wallet/api/wallet.cpp b/src/wallet/api/wallet.cpp
+index e02eaed59..0ad5c20c1 100644
+--- a/src/wallet/api/wallet.cpp
++++ b/src/wallet/api/wallet.cpp
+@@ -2962,6 +2962,18 @@ void WalletImpl::setAllowMismatchedDaemonVersion(bool allow_mismatch)
+     m_wallet->allow_mismatched_daemon_version(allow_mismatch);
+ }
+ 
++void WalletImpl::setDaemonTls(bool required, const std::string &caFilePath)
++{
++    if (!required)
++    {
++        m_daemonSslOptions = epee::net_utils::ssl_options_t{epee::net_utils::ssl_support_t::e_ssl_support_disabled};
++        return;
++    }
++    epee::net_utils::ssl_options_t options{epee::net_utils::ssl_support_t::e_ssl_support_enabled};
++    options.ca_path = caFilePath;
++    m_daemonSslOptions = std::move(options);
++}
++
+ bool WalletImpl::setProxy(const std::string &address)
+ {
+     return m_wallet->set_proxy(address);
+@@ -3135,8 +3147,16 @@ void WalletImpl::pendingTxPostProcess(PendingTransactionImpl * pending)
+ 
+ bool WalletImpl::doInit(const string &daemon_address, const std::string &proxy_address, uint64_t upper_transaction_size_limit, bool ssl)
+ {
+-    if (!m_wallet->init(daemon_address, m_daemon_login, proxy_address, upper_transaction_size_limit))
+-       return false;
++    try
++    {
++        if (!m_wallet->init(daemon_address, m_daemon_login, proxy_address, upper_transaction_size_limit, true, m_daemonSslOptions))
++           return false;
++    }
++    catch (const std::exception &e)
++    {
++        setStatusError(e.what());
++        return false;
++    }
+ 
+     // in case new wallet, this will force fast-refresh (pulling hashes instead of blocks)
+     // If daemon isn't synced a calculated block height will be used instead
+diff --git a/src/wallet/api/wallet.h b/src/wallet/api/wallet.h
+index 913a74445..4412f8455 100644
+--- a/src/wallet/api/wallet.h
++++ b/src/wallet/api/wallet.h
+@@ -125,6 +125,7 @@ public:
+     void setTrustedDaemon(bool arg) override;
+     bool trustedDaemon() const override;
+     void setAllowMismatchedDaemonVersion(bool allow_mismatch) override;
++    void setDaemonTls(bool required, const std::string &caFilePath) override;
+     bool setProxy(const std::string &address) override;
+     uint64_t balance(uint32_t accountIndex = 0) const override;
+     uint64_t unlockedBalance(uint32_t accountIndex = 0) const override;
+@@ -324,6 +325,7 @@ private:
+     // cache connection status to avoid unnecessary RPC calls
+     mutable std::atomic<bool>   m_is_connected;
+     boost::optional<epee::net_utils::http::login> m_daemon_login{};
++    epee::net_utils::ssl_options_t m_daemonSslOptions{epee::net_utils::ssl_support_t::e_ssl_support_autodetect};
+ 
+     bool getStateIsConnected();
+ 
+diff --git a/src/wallet/api/wallet2_api.h b/src/wallet/api/wallet2_api.h
+index f662c9d7b..8fcead6c0 100644
+--- a/src/wallet/api/wallet2_api.h
++++ b/src/wallet/api/wallet2_api.h
+@@ -675,6 +675,13 @@ struct Wallet
+     virtual void setTrustedDaemon(bool arg) = 0;
+     virtual bool trustedDaemon() const = 0;
+     virtual void setAllowMismatchedDaemonVersion(bool allow_mismatch) = 0;
++    /*!
++     * \brief setDaemonTls - TLS towards the daemon for the next init: required, verified against
++     *                       the certificates of caFilePath (or the system's when empty) and the
++     *                       daemon's host name, with no fallback to plain HTTP; or, when not
++     *                       required, disabled. Without a call the wallet autodetects TLS.
++     */
++    virtual void setDaemonTls(bool required, const std::string &caFilePath) = 0;
+     virtual bool setProxy(const std::string &address) = 0;
+     virtual uint64_t balance(uint32_t accountIndex = 0) const = 0;
+     uint64_t balanceAll() const {

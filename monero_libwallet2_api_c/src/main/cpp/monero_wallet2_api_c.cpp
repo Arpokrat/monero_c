@@ -1254,6 +1254,14 @@ void MONERO_Wallet_setAllowMismatchedDaemonVersion(void* wallet_ptr, bool allow_
     wallet->setAllowMismatchedDaemonVersion(allow_mismatch);
     DEBUG_END()
 }
+
+//     virtual void setDaemonTls(bool required, const std::string &caFilePath) = 0;
+void MONERO_Wallet_setDaemonTls(void* wallet_ptr, bool required, const char* ca_file_path) {
+    DEBUG_START()
+    Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
+    wallet->setDaemonTls(required, std::string(ca_file_path));
+    DEBUG_END()
+}
 bool MONERO_Wallet_trustedDaemon(void* wallet_ptr) {
     DEBUG_START()
     Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);

@@ -160,6 +160,7 @@ _MONERO_Wallet_connectToDaemon
 _MONERO_Wallet_connected
 _MONERO_Wallet_setTrustedDaemon
 _MONERO_Wallet_setAllowMismatchedDaemonVersion
+_MONERO_Wallet_setDaemonTls
 _MONERO_Wallet_trustedDaemon
 _MONERO_Wallet_setProxy
 _MONERO_Wallet_balance

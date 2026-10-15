@@ -1,5 +1,5 @@
 #include "monero_checksum.h"
 
-const char * MONERO_wallet2_api_c_h_sha256 = "033c117bb71d10e0dc917045f57f1578ed2e0a5270034bcf913419b47edc03b0";
-const char * MONERO_wallet2_api_c_cpp_sha256 = "3c78c6bdfc2b9e63bbe99388e68d369a99c254d24f7c1aaf2cb403d0d8f7cab7-22578c3f7d7b4b6dd85ff7daa42a827d97cc53d0";
-const char * MONERO_wallet2_api_c_exp_sha256 = "7867784aaffda5b26485bdac5672140d842af9923d21bdf5644cd2f3cdaba679";
+const char * MONERO_wallet2_api_c_h_sha256 = "6b50eb18701930036bd2d5e8c85d0196c9f4b143a10826fcc5706261b1b861aa";
+const char * MONERO_wallet2_api_c_cpp_sha256 = "a8371e15fb6d5901b519648af56e764b79c6e152c5a3eca91937ef6828bd75e9-22578c3f7d7b4b6dd85ff7daa42a827d97cc53d0";
+const char * MONERO_wallet2_api_c_exp_sha256 = "07c264eb4c04cdcc0dcc4941f8b44936a947796c5f4c48941306908d733ee258";

@@ -1,0 +1,72 @@
+diff --git a/src/wallet/api/wallet.cpp b/src/wallet/api/wallet.cpp
+--- a/src/wallet/api/wallet.cpp
++++ b/src/wallet/api/wallet.cpp
+@@ -107,19 +107,6 @@
+     // Connection timeout 20 sec
+     static const int    DEFAULT_CONNECTION_TIMEOUT_MILLIS = 1000 * 20;
+ 
+-    std::string get_default_ringdb_path(cryptonote::network_type nettype)
+-    {
+-      boost::filesystem::path dir = tools::get_default_data_dir();
+-      // remove .bitmonero, replace with .shared-ringdb
+-      dir = dir.remove_filename();
+-      dir /= ".shared-ringdb";
+-      if (nettype == cryptonote::TESTNET)
+-        dir /= "testnet";
+-      else if (nettype == cryptonote::STAGENET)
+-        dir /= "stagenet";
+-      return dir.string();
+-    }
+-
+     void checkMultisigWalletReady(const tools::wallet2* wallet) {
+         if (!wallet) {
+             throw runtime_error("Wallet is not initialized yet");
+@@ -782,7 +769,6 @@
+             // Rebuilding wallet cache, using refresh height from .keys file
+             m_rebuildWalletCache = true;
+         }
+-        m_wallet->set_ring_database(get_default_ringdb_path(m_wallet->nettype()));
+         m_wallet->load(path, password);
+ 
+         m_password = password;
+@@ -2974,6 +2960,11 @@
+     m_daemonSslOptions = std::move(options);
+ }
+ 
++bool WalletImpl::setRingDatabase(const std::string &path)
++{
++    return m_wallet->set_ring_database(path);
++}
++
+ bool WalletImpl::setProxy(const std::string &address)
+ {
+     return m_wallet->set_proxy(address);
+diff --git a/src/wallet/api/wallet.h b/src/wallet/api/wallet.h
+--- a/src/wallet/api/wallet.h
++++ b/src/wallet/api/wallet.h
+@@ -126,6 +126,7 @@
+     bool trustedDaemon() const override;
+     void setAllowMismatchedDaemonVersion(bool allow_mismatch) override;
+     void setDaemonTls(bool required, const std::string &caFilePath) override;
++    bool setRingDatabase(const std::string &path) override;
+     bool setProxy(const std::string &address) override;
+     uint64_t balance(uint32_t accountIndex = 0) const override;
+     uint64_t unlockedBalance(uint32_t accountIndex = 0) const override;
+diff --git a/src/wallet/api/wallet2_api.h b/src/wallet/api/wallet2_api.h
+--- a/src/wallet/api/wallet2_api.h
++++ b/src/wallet/api/wallet2_api.h
+@@ -682,6 +682,14 @@
+      *                       required, disabled. Without a call the wallet autodetects TLS.
+      */
+     virtual void setDaemonTls(bool required, const std::string &caFilePath) = 0;
++    /*!
++     * \brief setRingDatabase - where the wallet keeps its ring database (the rings it used for
++     *                          each spent output, so that a spend on a fork reuses the same ring);
++     *                          an empty path turns it off. Opening a wallet no longer sets one
++     *                          under $HOME: without a call the wallet keeps none.
++     * \return true when the database opened (or was turned off)
++     */
++    virtual bool setRingDatabase(const std::string &path) = 0;
+     virtual bool setProxy(const std::string &address) = 0;
+     virtual uint64_t balance(uint32_t accountIndex = 0) const = 0;
+     uint64_t balanceAll() const {

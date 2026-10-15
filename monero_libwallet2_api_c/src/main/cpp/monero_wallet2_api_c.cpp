@@ -1262,6 +1262,14 @@ void MONERO_Wallet_setDaemonTls(void* wallet_ptr, bool required, const char* ca_
     wallet->setDaemonTls(required, std::string(ca_file_path));
     DEBUG_END()
 }
+
+//     virtual bool setRingDatabase(const std::string &path) = 0;
+bool MONERO_Wallet_setRingDatabase(void* wallet_ptr, const char* path) {
+    DEBUG_START()
+    Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
+    return wallet->setRingDatabase(std::string(path));
+    DEBUG_END()
+}
 bool MONERO_Wallet_trustedDaemon(void* wallet_ptr) {
     DEBUG_START()
     Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);

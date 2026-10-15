@@ -1,0 +1,114 @@
+diff --git a/monero_libwallet2_api_c/monero_libwallet2_api_c.exp b/monero_libwallet2_api_c/monero_libwallet2_api_c.exp
+--- a/monero_libwallet2_api_c/monero_libwallet2_api_c.exp
++++ b/monero_libwallet2_api_c/monero_libwallet2_api_c.exp
+@@ -161,6 +161,7 @@
+ _MONERO_Wallet_setTrustedDaemon
+ _MONERO_Wallet_setAllowMismatchedDaemonVersion
+ _MONERO_Wallet_setDaemonTls
++_MONERO_Wallet_setRingDatabase
+ _MONERO_Wallet_trustedDaemon
+ _MONERO_Wallet_setProxy
+ _MONERO_Wallet_balance
+diff --git a/monero_libwallet2_api_c/src/main/cpp/helpers.cpp b/monero_libwallet2_api_c/src/main/cpp/helpers.cpp
+--- a/monero_libwallet2_api_c/src/main/cpp/helpers.cpp
++++ b/monero_libwallet2_api_c/src/main/cpp/helpers.cpp
+@@ -13,69 +13,6 @@
+ #include <iostream>
+ #include <stdexcept>
+ 
+-#ifdef __ANDROID__
+-#include <android/log.h>
+-
+-#define LOG_TAG "moneroc"
+-#define BUFFER_SIZE 1024*32
+-
+-static int stdoutToLogcat(const char *buf, int size) {
+-    __android_log_write(ANDROID_LOG_INFO, LOG_TAG, buf);
+-    return size;
+-}
+-
+-static int stderrToLogcat(const char *buf, int size) {
+-    __android_log_write(ANDROID_LOG_ERROR, LOG_TAG, buf);
+-    return size;
+-}
+-
+-void redirectStdoutThread(int pipe_stdout[2]) {
+-    char bufferStdout[BUFFER_SIZE];
+-    while (true) {
+-        int read_size = read(pipe_stdout[0], bufferStdout, sizeof(bufferStdout) - 1);
+-        if (read_size > 0) {
+-            bufferStdout[read_size] = '\0';
+-            stdoutToLogcat(bufferStdout, read_size);
+-        }
+-    }
+-}
+-
+-void redirectStderrThread(int pipe_stderr[2]) {
+-    char bufferStderr[BUFFER_SIZE];
+-    while (true) {
+-        int read_size = read(pipe_stderr[0], bufferStderr, sizeof(bufferStderr) - 1);
+-        if (read_size > 0) {
+-            bufferStderr[read_size] = '\0';
+-            stderrToLogcat(bufferStderr, read_size);
+-        }
+-    }
+-}
+-
+-void setupAndroidLogging() {
+-    static int pfdStdout[2];
+-    static int pfdStderr[2];
+-
+-    pipe(pfdStdout);
+-    pipe(pfdStderr);
+-
+-    dup2(pfdStdout[1], STDOUT_FILENO);
+-    dup2(pfdStderr[1], STDERR_FILENO);
+-
+-    std::thread stdoutThread(redirectStdoutThread, pfdStdout);
+-    std::thread stderrThread(redirectStderrThread, pfdStderr);
+-
+-    stdoutThread.detach();
+-    stderrThread.detach();
+-}
+-
+-#endif // __ANDROID__
+-
+-__attribute__((constructor))
+-void library_init() {
+-#ifdef __ANDROID__
+-    setupAndroidLogging();  // This will now run automatically when the library is loaded
+-#endif
+-}
+ 
+ const char* vectorToString(const std::vector<std::string>& vec, const std::string separator) {
+     // Check if the vector is empty
+diff --git a/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.cpp b/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.cpp
+--- a/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.cpp
++++ b/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.cpp
+@@ -1262,6 +1262,14 @@
+     wallet->setDaemonTls(required, std::string(ca_file_path));
+     DEBUG_END()
+ }
++
++//     virtual bool setRingDatabase(const std::string &path) = 0;
++bool MONERO_Wallet_setRingDatabase(void* wallet_ptr, const char* path) {
++    DEBUG_START()
++    Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
++    return wallet->setRingDatabase(std::string(path));
++    DEBUG_END()
++}
+ bool MONERO_Wallet_trustedDaemon(void* wallet_ptr) {
+     DEBUG_START()
+     Monero::Wallet *wallet = reinterpret_cast<Monero::Wallet*>(wallet_ptr);
+diff --git a/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.h b/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.h
+--- a/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.h
++++ b/monero_libwallet2_api_c/src/main/cpp/monero_wallet2_api_c.h
+@@ -580,6 +580,8 @@
+ extern ADDAPI void MONERO_Wallet_setAllowMismatchedDaemonVersion(void* wallet_ptr, bool allow_mismatch);
+ //     virtual void setDaemonTls(bool required, const std::string &caFilePath) = 0;
+ extern ADDAPI void MONERO_Wallet_setDaemonTls(void* wallet_ptr, bool required, const char* ca_file_path);
++//     virtual bool setRingDatabase(const std::string &path) = 0;
++extern ADDAPI bool MONERO_Wallet_setRingDatabase(void* wallet_ptr, const char* path);
+ //     virtual bool trustedDaemon() const = 0;
+ extern ADDAPI bool MONERO_Wallet_trustedDaemon(void* wallet_ptr);
+ //     virtual bool setProxy(const std::string &address) = 0;

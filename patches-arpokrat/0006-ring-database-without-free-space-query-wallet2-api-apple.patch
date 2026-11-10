@@ -1,0 +1,31 @@
+diff --git a/src/wallet/ringdb.cpp b/src/wallet/ringdb.cpp
+--- a/src/wallet/ringdb.cpp
++++ b/src/wallet/ringdb.cpp
+@@ -173,26 +173,9 @@ static int resize_env(MDB_env *env, const char *db_path, size_t needed)
+     return ret;
+   uint64_t size_used = mst.ms_psize * mei.me_last_pgno;
+   uint64_t mapsize = mei.me_mapsize;
++  (void)db_path;
+   if (size_used + needed > mei.me_mapsize)
+-  {
+-    try
+-    {
+-      boost::filesystem::path path(db_path);
+-      boost::filesystem::space_info si = boost::filesystem::space(path);
+-      if(si.available < needed)
+-      {
+-        MERROR("!! WARNING: Insufficient free space to extend database !!: " << (si.available >> 20L) << " MB available");
+-        return ENOSPC;
+-      }
+-    }
+-    catch(...)
+-    {
+-      // print something but proceed.
+-      MWARNING("Unable to query free disk space.");
+-    }
+-
+     mapsize += needed;
+-  }
+   return mdb_env_set_mapsize(env, mapsize);
+ }
+ 

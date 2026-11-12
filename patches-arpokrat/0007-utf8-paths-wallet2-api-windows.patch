@@ -1,0 +1,27 @@
+SPDX-License-Identifier: LGPL-3.0-only
+diff --git a/src/wallet/api/wallet_manager.cpp b/src/wallet/api/wallet_manager.cpp
+index c200f52ae..3e9caff23 100644
+--- a/src/wallet/api/wallet_manager.cpp
++++ b/src/wallet/api/wallet_manager.cpp
+@@ -39,6 +39,9 @@
+ #include "net/http_client.h"
+ #include <boost/filesystem.hpp>
+ #include <boost/regex.hpp>
++#ifdef _WIN32
++#include <boost/locale/util.hpp>
++#endif
+ 
+ #undef MONERO_DEFAULT_LOG_CATEGORY
+ #define MONERO_DEFAULT_LOG_CATEGORY "WalletAPI"
+@@ -52,6 +55,11 @@ namespace Monero {
+ WalletManagerImpl::WalletManagerImpl()
+ {
+     tools::set_strict_default_file_permissions(true);
++#ifdef _WIN32
++    // Boost.Filesystem reads a narrow path through the ANSI code page; the wallet's paths are UTF-8, as epee, LMDB and
++    // the file locker read them. Only the paths' conversion changes, not the process's global locale.
++    boost::filesystem::path::imbue(boost::locale::util::create_utf8_codecvt(std::locale(), boost::locale::char_facet_t::wchar_f));
++#endif
+ }
+ 
+ Wallet *WalletManagerImpl::createWallet(const std::string &path, const std::string &password,
